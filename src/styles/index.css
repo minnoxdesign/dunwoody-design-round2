@@ -1,0 +1,33 @@
+.round-index {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 20px 64px;
+  color: #1c1a17;
+  background: #faf8f4;
+  min-height: 100vh;
+}
+.round-index-kicker {
+  font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #6d675c; margin: 0 0 12px; font-weight: 600;
+}
+.round-index-head h1 {
+  font-family: 'Fraunces Variable', Georgia, serif;
+  font-size: 40px; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 12px; font-weight: 600;
+}
+.round-index-sub { font-size: 16px; line-height: 1.55; color: #454138; margin: 0 0 32px; max-width: 56ch; }
+.round-index-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.round-index-card {
+  display: flex; gap: 16px; width: 100%; text-align: left; cursor: pointer;
+  background: #fff; border: 1px solid #e3ded2; border-radius: 12px; padding: 20px;
+  min-height: 48px;
+}
+.round-index-card:hover { border-color: #b9b09a; }
+.round-index-num {
+  font-family: 'Fraunces Variable', Georgia, serif; font-size: 28px; font-weight: 600;
+  color: #8a8172; line-height: 1;
+}
+.round-index-body { display: grid; gap: 6px; }
+.round-index-name { font-size: 19px; font-weight: 700; }
+.round-index-premise { font-size: 14px; line-height: 1.5; color: #454138; }
+.round-index-bold { font-size: 13px; font-weight: 600; color: #6d675c; }
+.round-index-foot { margin-top: 32px; font-size: 13px; line-height: 1.5; color: #6d675c; }
