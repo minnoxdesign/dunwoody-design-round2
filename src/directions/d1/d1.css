@@ -201,6 +201,10 @@
 
 /* Guide */
 .d1-guide-rail{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+/* Step index rows: left-aligned list rows, never centered chips. The chip class
+   centers text and forbids wrapping, which made long step titles overflow. */
+.d1-root .d1-guide-step{display:flex;align-items:center;width:100%;min-height:48px;padding:10px 16px;border:1px solid var(--d1-border);background:var(--d1-block);border-radius:8px;font-size:16px;font-weight:600;color:var(--d1-text);text-align:left;white-space:normal}
+.d1-root .d1-guide-step[aria-pressed="true"]{background:var(--d1-action-muted);border-color:var(--d1-action)}
 .d1-root .d1-all-guides{margin-top:8px;align-self:flex-start}
 .d1-step-check{min-height:48px;padding:8px 16px;border:1px solid var(--d1-border);border-radius:8px;font-size:14px;font-weight:600;background:#fff}
 .d1-step-check[aria-pressed="true"]{background:var(--d1-green-100);border-color:var(--d1-green-700);color:var(--d1-green-700)}

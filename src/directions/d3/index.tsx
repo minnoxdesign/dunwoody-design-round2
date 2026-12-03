@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { content } from '../../data/content';
 import type { EventItem, PlaceItem, AskAnswer } from '../../data/content';
 import { go, initialSurface, initialParam } from '../../lib/nav';
@@ -65,6 +65,13 @@ export default function Direction3() {
   const [surface, setSurface] = useState<string>(() => initialSurface(KEYS, 'today'));
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [placeId, setPlaceId] = useState<string | null>(() => initialParam('place'));
+  /* Sheets close with Esc (gate protocol A1). */
+  useEffect(() => {
+    if (!placeId) return;
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') setPlaceId(null); };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [placeId]);
   const [askId, setAskId] = useState<string>(() => initialParam('ask') ?? 'ask-tree-removal');
   const [mapList, setMapList] = useState(false);
   const [weekWide, setWeekWide] = useState(false);
@@ -282,7 +289,15 @@ export default function Direction3() {
                     <button key={k} type="button" className={`d3-chip${deadFilter === k ? ' d3-on' : ''}`} onClick={() => setDeadFilter(k)}>{l}</button>
                   ))}
                 </div>
-                <div className="d3-empty">Nothing else due in the next 14 days. Next cliff is the hero above.</div>
+                {(() => {
+                  /* The earlier build hard-coded "nothing else due in the next 14
+                     days" here, which is false against the shared content: the
+                     Snowflake registration (5 days left, Full) sits in the same
+                     window. The line is now derived from the items themselves. */
+                  const urgentOthers = content.deadlines.items.filter(d => d.id !== hero.id && d.daysLeft <= 14);
+                  if (urgentOthers.length === 0) return <div className="d3-empty">Nothing else due in the next 14 days.</div>;
+                  return <div className="d3-empty">{urgentOthers.map(d => `${d.title}: ${d.daysLeft} days left${d.status ? `, ${d.status}` : ''}`).join('; ')}. Also inside 14 days, in the list below.</div>;
+                })()}
                 {content.deadlines.items.filter(d => d.id !== hero.id).filter(d => deadFilter === 'all' || d.deadlineClass === deadFilter).map(d => (
                   <div className="d3-pair" key={d.id}>
                     <button type="button" className="d3-pairbtn" onClick={() => toggle(d.id)} aria-expanded={expanded.has(d.id)}>

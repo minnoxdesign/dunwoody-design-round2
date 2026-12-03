@@ -29,6 +29,7 @@
 /* Pins via divIcon */
 .d4-pin{background:transparent; border:none}
 .d4-pin-inner{display:flex; align-items:center; gap:6px; transform:translate(-14px,-14px)}
+.d4-pin-inner--flip{flex-direction:row-reverse; transform:translate(0,-14px)}
 .d4-pin-sym{width:32px; height:32px; flex:0 0 32px; display:flex; align-items:center; justify-content:center; background:var(--paper-surface); color:var(--ink-strong); border:1.5px solid var(--ink-strong); font-size:15px; font-weight:700; line-height:1; box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .d4-pin-sym--circle{border-radius:50%}
 .d4-pin-sym--square{border-radius:4px}

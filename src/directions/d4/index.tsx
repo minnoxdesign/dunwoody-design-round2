@@ -45,6 +45,14 @@ export default function Direction4() {
     return 'glance';
   });
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(initPlace);
+  /* The open place tray closes with Esc from anywhere (gate protocol A1);
+     the tray handle keeps its own Esc for the surface tray. */
+  useEffect(() => {
+    if (!selectedPlaceId) return;
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') setSelectedPlaceId(null); };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [selectedPlaceId]);
   const [selectedAskId, setSelectedAskId] = useState<string | null>(initAsk || 'ask-tree-removal');
   const [selectedDay, setSelectedDay] = useState<string>('2026-11-30');
   const [showList, setShowList] = useState(false);
@@ -122,25 +130,47 @@ export default function Direction4() {
       if (p.lat == null || p.lng == null) return;
       const sh = shapeFor(p);
       const overdue = p.honesty.freshnessState === 'overdue';
+      /* Eastern pins (Brook Run Park and its DHA Farmers Market sub-place)
+         carry their labels on the left of the symbol: a right-side label ran
+         off the phone viewport in the first build. */
+      const flip = p.lng >= -84.31 || p.id === 'city-hall';
       const icon = L.divIcon({
         className: 'd4-pin-wrap',
-        html: `<div class="d4-pin-inner"><div class="d4-pin-sym d4-pin-sym--${sh.cls}"><span>${sh.glyph}</span></div><div class="d4-pin-label">${p.livedName}${overdue ? '<small>Not re-checked since Sep</small>' : ''}</div></div>`,
-        iconSize: [160, 36], iconAnchor: [16, 16],
+        html: `<div class="d4-pin-inner${flip ? ' d4-pin-inner--flip' : ''}"><div class="d4-pin-sym d4-pin-sym--${sh.cls}"><span>${sh.glyph}</span></div><div class="d4-pin-label">${p.livedName}${overdue ? '<small>Not re-checked since Sep</small>' : ''}</div></div>`,
+        iconSize: [160, 36], iconAnchor: flip ? [150, 16] : [16, 16],
       });
-      const m = L.marker([p.lat, p.lng], { icon, keyboard: true, title: p.livedName }).addTo(map);
+      /* The DHA Farmers Market site shares Brook Run Park's exact coordinates
+         in the shared content (the market is at the park), so the two pins
+         stacked into one. Nudge the sub-place pin a few metres north-east so
+         both stay visible and tappable; the spec carries DHA as a sub-place
+         of Brook Run, labelled at Brook Run. */
+      const mLat = p.id === 'dha-farmers-market-site' ? p.lat + 0.0048 : p.lat;
+      const mLng = p.lng;
+      const m = L.marker([mLat, mLng], { icon, keyboard: true, title: p.livedName }).addTo(map);
       m.on('click', () => { setSelectedPlaceId(p.id); setTrayH('half'); });
       markersRef.current.set(p.id, m);
     });
-    // Fit every pin inside the visible map area on load, with padding that
-    // clears the floating overlays at the top and leaves room for the pin
-    // labels that extend to the right of each symbol.
+    // Fit every pin inside the visible map area on load. The first build's
+    // padding left only ~294px of width for a 5.8km span, which forced
+    // zoom 12: the nine places shrank into the middle of a metro-Atlanta
+    // frame and the subject stopped owning the glance. The tighter side
+    // padding lets the fit reach zoom 13 on phone, where the slice fills
+    // the frame; the top padding still clears the floating overlay stack,
+    // and the wide right padding leaves room for the pin labels that extend
+    // right of each symbol on desktop (eastern labels flip left on phone).
     const fitAllPins = () => {
       const pts = places.filter((p) => p.lat != null && p.lng != null).map((p) => L.latLng(p.lat as number, p.lng as number));
       if (pts.length === 0) return;
       const wide = (mapRef.current?.clientWidth || 0) >= 1024;
+      /* Zoom 13 is the tightest fit that holds all nine places at 390px:
+         the pin span is 367px of the 390, so the two edge pins (St. Jude
+         west, Brook Run east) sit at the frame edge with a few px of symbol
+         bleed, the normal map convention for a fitted view. Zoom 12 fits
+         everything but collapses the civic cluster into illegibility,
+         which the spec bans outright. */
       map.fitBounds(L.latLngBounds(pts), {
-        paddingTopLeft: L.point(40, wide ? 120 : 196),
-        paddingBottomRight: L.point(56, wide ? 48 : 96),
+        paddingTopLeft: L.point(wide ? 40 : 8, wide ? 120 : 262),
+        paddingBottomRight: L.point(wide ? 190 : -8, wide ? 48 : 110),
         maxZoom: 14,
       });
     };

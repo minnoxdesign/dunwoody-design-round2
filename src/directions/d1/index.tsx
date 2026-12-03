@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { content } from '../../data/content';
 import type { AskAnswer, ChangeEntry, DeadlineItem, EventItem, PlaceItem } from '../../data/content';
@@ -84,6 +84,13 @@ export default function Direction1() {
   const [surface, setSurface] = useState<string>(() => initialSurface(SURFACES, 'today'));
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [placeId, setPlaceId] = useState<string | null>(() => initialParam('place'));
+  /* Sheets close with Esc (gate protocol A1). */
+  useEffect(() => {
+    if (!placeId) return;
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') setPlaceId(null); };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [placeId]);
   const [mapMode, setMapMode] = useState<'map' | 'list'>('map');
   const [mapClass, setMapClass] = useState<string>('All');
   const [askId, setAskId] = useState<string>(() => initialParam('ask') || content.ask[0].id);
@@ -273,9 +280,11 @@ export default function Direction1() {
             <button type="button" className="d1-sheet-close" onClick={() => setPlaceId(null)} autoFocus>Close</button>
           </div>
           <p className={p.statusKind === 'honest-unknown' ? 'd1-status d1-status-filling' : 'd1-status'} style={{ fontSize: 16 }}>{p.statusLine}</p>
-          {p.mentalModelDetails.map((d, i) => (
-            <div key={i} className="d1-subblock"><h4>Detail</h4><p>{d.text}</p><p style={{ marginTop: 8 }}>{d.verificationStatus}. {d.basis}</p></div>
-          ))}
+          {p.mentalModelDetails.length > 0 ? (
+            <div className="d1-subblock"><h4>Detail</h4>{p.mentalModelDetails.map((d, i) => (
+              <div key={i} style={i > 0 ? { marginTop: 10 } : undefined}><p>{d.text}</p><p style={{ marginTop: 8 }}>{d.verificationStatus}. {d.basis}</p></div>
+            ))}</div>
+          ) : null}
           {p.interiorCollapsed ? (
             <div className="d1-collapsed-bar">Inside details not shown. They have not been rechecked since Sep 12.</div>
           ) : p.interiorZones.length > 0 ? (
@@ -479,8 +488,8 @@ export default function Direction1() {
         </div>
         <div className="d1-guide-grid">
           <div className="d1-guide-rail">
-            {g.steps.map((s) => <button key={s.order} type="button" className="d1-chip" aria-pressed={doneSteps.has(s.order)} onClick={() => jumpToDay(`step-${s.order}`)}>{doneSteps.has(s.order) ? 'Done: ' : ''}{s.order}. {s.title}</button>)}
-            <button type="button" className="d1-chip d1-all-guides" onClick={() => nav('guides')}>All guides ›</button>
+            {g.steps.map((s) => <button key={s.order} type="button" className="d1-guide-step" aria-pressed={doneSteps.has(s.order)} onClick={() => jumpToDay(`step-${s.order}`)}>{doneSteps.has(s.order) ? 'Done: ' : ''}{s.order}. {s.title}</button>)}
+            <button type="button" className="d1-guide-step" onClick={() => nav('guides')}>All guides ›</button>
           </div>
           <div className="d1-stack">
             {allDone ? <div className="d1-block d1-block-settled"><p className="d1-block-title">You are set up</p><p className="d1-block-body">Every step in this guide is checked off. Today is your morning edition from here.</p><div className="d1-block-foot"><button type="button" className="d1-action-text" onClick={() => nav('today')}>Open Today <span aria-hidden="true">›</span></button></div></div> : null}

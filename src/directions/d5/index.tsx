@@ -21,6 +21,13 @@ function fmtChecked(iso: string) {
 export default function Direction5() {
   const [surface, setSurface] = useState(() => initialSurface(SURFACES, 'today'));
   const [placeId, setPlaceId] = useState<string | null>(() => initialParam('place'));
+  /* Sheets close with Esc (gate protocol A1). */
+  useEffect(() => {
+    if (!placeId) return;
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') setPlaceId(null); };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [placeId]);
   const [askId, setAskId] = useState<string | null>(() => initialParam('ask') || 'ask-tree-removal');
   const [mapList, setMapList] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});

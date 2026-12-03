@@ -254,6 +254,11 @@ function shortQuestion(q: string): string {
 
 /* ---------------- Map + place sheet ---------------- */
 
+/* The shared schematic hints place Spruill Gallery ~2% below City Hall, so at
+   phone size their pin dots overlap and the labels crowd. A render-side nudge
+   for this one pin (the shared content itself is not edited). */
+const PIN_NUDGE_Y: Record<string, number> = { 'spruill-gallery': 3.5 };
+
 function pinShape(p: PlaceItem): string {
   if (p.id === 'dha-farmers-market-site') return 'd2-pin-sub';
   if (p.isRing) return 'd2-pin-ring';
@@ -436,7 +441,7 @@ function MapSurface({
             {places.filter((p) => p.schematicHint).map((p) => (
               <button key={p.id} type="button"
                 className={`d2-pin ${pinShape(p)}${selected?.id === p.id ? ' d2-pin-selected' : ''}`}
-                style={{ left: `${p.schematicHint!.x}%`, top: `${p.schematicHint!.y}%` }}
+                style={{ left: `${p.schematicHint!.x}%`, top: `${p.schematicHint!.y + (PIN_NUDGE_Y[p.id] ?? 0)}%` }}
                 onClick={() => setPlaceId(p.id)} aria-label={`${p.livedName}. ${p.statusLine}`}>
                 <span className="d2-pin-label">{p.livedName}</span>
               </button>
@@ -1095,6 +1100,13 @@ function AnswerView({
 export default function Direction2() {
   const [surface, setSurface] = useState<string>(() => initialSurface(SURFACES, 'today'));
   const [placeId, setPlaceId] = useState<string | null>(() => initialParam('place'));
+  /* Sheets close with Esc (gate protocol A1). */
+  useEffect(() => {
+    if (!placeId) return;
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') setPlaceId(null); };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [placeId]);
   const [askId, setAskId] = useState<string>(() => initialParam('ask') ?? 'ask-tree-removal');
   const [followed, setFollowed] = useState<Set<string>>(new Set());
 
